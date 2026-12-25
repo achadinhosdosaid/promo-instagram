@@ -1,0 +1,13 @@
+{
+  "nome_do_perfil": "Minhas Promoções",
+  "chamada_story": "LINK NA BIO",
+  "hashtags": "#promocao #oferta #desconto #achadinhos",
+  "aviso": "#publi | Link de afiliado: posso receber comissão pela compra, sem custo extra para você.",
+  "aviso_amazon": "Como associado da Amazon, recebo por compras qualificadas.",
+  "lojas": {
+    "Shopee": {"fundo": "#EE4D2D", "texto": "#FFFFFF"},
+    "Mercado Livre": {"fundo": "#FFE600", "texto": "#1F2A5A"},
+    "Amazon": {"fundo": "#17212E", "texto": "#FFB03A"},
+    "Shein": {"fundo": "#F3C9D3", "texto": "#141414"}
+  }
+}

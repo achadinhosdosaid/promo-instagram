@@ -1,0 +1,45 @@
+name: Publicar promoções
+on:
+  workflow_dispatch:
+  schedule: # horário UTC = Brasília + 3h: 9h07, 12h07, 15h07, 18h07 e 21h07
+    - cron: "7 0,12,15,18,21 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: instagram
+jobs:
+  publicar:
+    # só roda depois que a variável PUBLICAR for criada com o valor sim
+    if: vars.PUBLICAR == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Preparar arte
+        run: python promo.py preparar
+      - name: Enviar arte
+        run: |
+          git add -A docs
+          git diff --cached --quiet || git commit -m "Prepara promoção"
+          git pull --rebase && git push
+          echo "BASE_URL=https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Publicar no Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python promo.py publicar
+      - name: Salvar o que já foi publicado
+        if: always()
+        run: |
+          git add estado.json
+          git diff --cached --quiet || git commit -m "Registra publicação"
+          git pull --rebase && git push
